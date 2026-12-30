@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.png binary
+*.jpg binary
+*.webp binary
+# Preserve exact bytes for line-ending tests.
+tests/fixtures/**/*.txt -text

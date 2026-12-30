@@ -1,0 +1,41 @@
+# Private workspace and catalogue exports
+/data/
+/database/
+/experiments/
+/exports/
+PacktPage*.txt
+PacktLibrary*.zip
+*.sqlite
+*.sqlite3
+*.db
+*.db-*
+*.sqlite*-*
+*.xlsx
+*.ods
+*.epub
+*.pdf
+
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Python environments, caches and build output
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
