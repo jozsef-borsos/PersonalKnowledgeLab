@@ -1,4 +1,4 @@
-"""PacktClip 1.1 – Windows, Python 3.9+. A program mappájában dolgozik."""
+"""PacktClip 1.2 – Windows, Python 3.9+. A program mappájában dolgozik."""
 from pathlib import Path
 import re
 import sys
@@ -21,7 +21,8 @@ def entries(text):
     result = []
     start = 0
     for i, line in enumerate(body):
-        if i and END.fullmatch(line) and DATE.fullmatch(body[i-1]):
+        # A Packt néha mértékegység nélküli nullát ad meg.
+        if i and (line == '0' or END.fullmatch(line)) and DATE.fullmatch(body[i-1]):
             block = [s for s in body[start:i-1] if s and not s.startswith('Download ')]
             if not block:
                 raise ValueError('Hiányzó cím.')
@@ -79,7 +80,7 @@ def save(folder, n, seen, text):
 def main():
     import ctypes, winsound, tkinter as tk
     folder = Path(__file__).resolve().parent
-    print('PacktClip 1.1 – mentés ide:', folder)
+    print('PacktClip 1.2 – mentés ide:', folder)
     n, seen = scan(folder)
     if n > LAST:
         print('Már minden fájl megvan.')
