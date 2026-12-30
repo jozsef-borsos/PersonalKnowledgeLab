@@ -1,4 +1,4 @@
-"""PacktClip – Windows, Python 3.9+. A program mappájában dolgozik."""
+"""PacktClip 1.1 – Windows, Python 3.9+. A program mappájában dolgozik."""
 from pathlib import Path
 import re
 import sys
@@ -30,40 +30,56 @@ def entries(text):
             start = i+1
     return result
 
-def validate(data, number, seen):
+def validate(data, number):
     expected = min(SIZE, TOTAL - SIZE*(number-1))
     if data is None or len(data) != expected or expected <= 0:
         raise ValueError(f'{number}. oldal: {len(data or [])} tétel, várt darabszám: {expected}.')
-    if len(set(data)) != len(data) or seen.intersection(data):
-        raise ValueError('Ismétlődő vagy átfedő tételek. Ellenőrizd a lapozást.')
+
+class History:
+    def __init__(self):
+        self.pages = {}
+        self.items = set()
+        self.total = 0
+
+    def add(self, n, data):
+        unique = set(data)
+        repeats = len(data) - len(unique - self.items)
+        self.pages.setdefault(tuple(data), n)
+        self.items.update(unique)
+        self.total += len(data)
+        if repeats:
+            print(f'Info: {n}. oldal, {repeats} ismétlődő rekord megtartva.')
 
 def scan(folder):
     files = sorted((int(m[1]), p) for p in folder.iterdir() if (m := NAME.fullmatch(p.name)))
-    seen = set()
+    seen = History()
     for n, (num, path) in enumerate(files, 1):
         if num != n:
             raise ValueError(f'Hiányzó vagy dupla sorszám: {n} helyett {path.name}.')
         data = entries(path.read_text(encoding='utf-8-sig'))
-        validate(data, n, seen)
-        seen.update(data)
+        validate(data, n)
+        seen.add(n, data)
     return len(files)+1, seen
 
 def save(folder, n, seen, text):
     data = entries(text)
     if data is None:
         return False
-    validate(data, n, seen)
+    validate(data, n)
+    previous = seen.pages.get(tuple(data))
+    if previous is not None:
+        raise ValueError(f'Teljes egyezés a(z) {previous}. oldal tételeivel, azonos sorrendben.')
     path = folder / f'PacktPage{n:03}.txt'
     with path.open('x', encoding='utf-8', newline='\r\n') as f:
         f.write(text.replace('\r\n','\n').replace('\r','\n'))
-    seen.update(data)
-    print(f'OK  {path.name}  |  {len(seen)}/{TOTAL}  |  {data[0][0][:50]}', flush=True)
+    seen.add(n, data)
+    print(f'OK  {path.name}  |  {seen.total}/{TOTAL}  |  {data[0][0][:50]}', flush=True)
     return True
 
 def main():
     import ctypes, winsound, tkinter as tk
     folder = Path(__file__).resolve().parent
-    print('PacktClip – mentés ide:', folder)
+    print('PacktClip 1.1 – mentés ide:', folder)
     n, seen = scan(folder)
     if n > LAST:
         print('Már minden fájl megvan.')
